@@ -1,5 +1,8 @@
 # RepoPilot
 
+[![CI](https://github.com/sxr1hxk/repopilot/actions/workflows/ci.yml/badge.svg)](https://github.com/sxr1hxk/repopilot/actions/workflows/ci.yml)
+
+
 RepoPilot is a small, dependency-free command-line tool that checks the basic
 health of a software repository. It helps maintainers catch missing project
 essentials and broken local documentation links before they become contributor
@@ -41,7 +44,7 @@ Run the checks against the current directory:
 repopilot .
 ```
 
-Check external links as well:
+Check external links as well (this makes network requests and can report transient network failures as warnings):
 
 ```bash
 repopilot . --check-links
@@ -70,6 +73,11 @@ errors are reported. Warnings are informational and do not fail the command.
 
 The recommended README sections are **installation**, **usage**, and
 **contributing**. Section matching is case-insensitive.
+
+RepoPilot checks inline Markdown links. It does not yet implement the full
+CommonMark specification, reference-style links, or heading-fragment validation.
+External link checks use HTTP requests and may be affected by rate limits,
+firewalls, redirects, or temporary network failures.
 
 ## Example output
 
