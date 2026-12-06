@@ -48,7 +48,7 @@ class Report:
 
 
 RECOMMENDED_README_SECTIONS = ("installation", "usage", "contributing")
-MARKDOWN_LINK_RE = re.compile(r"!??\[[^\]]*\]\(([^)]+)\)")
+MARKDOWN_LINK_RE = re.compile(r"!?\[[^\]]*\]\(\s*(?:<([^>\n]+)>|([^\s)]+))")
 HEADING_RE = re.compile(r"^#{1,6}\s+(.+?)\s*#*\s*$", re.MULTILINE)
 
 
@@ -70,11 +70,23 @@ def _markdown_files(root: Path) -> list[Path]:
     return sorted(result)
 
 
-def _link_target(raw: str) -> str:
-    target = raw.strip().split(maxsplit=1)[0] if raw.strip() else ""
-    if target.startswith("<") and target.endswith(">"):
-        target = target[1:-1]
-    return unquote(target)
+def _markdown_link_targets(text: str) -> list[str]:
+    """Extract inline Markdown destinations while ignoring code examples."""
+    # Ignore fenced code blocks, where Markdown syntax is illustrative text.
+    text = re.sub(
+        r"(?ms)^[ \t]{0,3}(\x60{3,}|~{3,})[^\n]*\n.*?^[ \t]{0,3}\1[ \t]*$",
+        "",
+        text,
+    )
+    # Ignore inline code spans.
+    text = re.sub(r"\x60+[^\x60\n]*\x60+", "", text)
+    targets = []
+    for match in MARKDOWN_LINK_RE.finditer(text):
+        raw = match.group(1) or match.group(2) or ""
+        target = unquote(raw.strip())
+        if target:
+            targets.append(target)
+    return targets
 
 
 def inspect_repository(
@@ -118,8 +130,7 @@ def inspect_repository(
     for markdown_file in markdown_files:
         relative_source = markdown_file.relative_to(base).as_posix()
         source_text = _read_text(markdown_file)
-        for raw_target in MARKDOWN_LINK_RE.findall(source_text):
-            target = _link_target(raw_target)
+        for target in _markdown_link_targets(source_text):
             if not target or target.startswith("#"):
                 continue
             parsed = urlparse(target)
