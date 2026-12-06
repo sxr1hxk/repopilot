@@ -48,7 +48,7 @@ class Report:
 
 
 RECOMMENDED_README_SECTIONS = ("installation", "usage", "contributing")
-MARKDOWN_LINK_RE = re.compile(r"!?\\[[^\\]]*\\]\\(\\s*(?:<([^>\\n]+)>|([^\\s)]+))")
+MARKDOWN_LINK_RE = re.compile(r"!?\[[^\]]*\]\(\s*(?:<([^>\n]+)>|([^\s)]+))")
 HEADING_RE = re.compile(r"^#{1,6}\s+(.+?)\s*#*\s*$", re.MULTILINE)
 
 
@@ -79,7 +79,7 @@ def _markdown_link_targets(text: str) -> list[str]:
         text,
     )
     # Ignore inline code spans.
-    text = re.sub(r"\x60+[^\\x60\n]*\x60+", "", text)
+    text = re.sub(r"\x60+[^\x60\n]*\x60+", "", text)
     targets = []
     for match in MARKDOWN_LINK_RE.finditer(text):
         raw = match.group(1) or match.group(2) or ""
