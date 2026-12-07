@@ -3,10 +3,7 @@
 [![CI](https://github.com/sxr1hxk/repopilot/actions/workflows/ci.yml/badge.svg)](https://github.com/sxr1hxk/repopilot/actions/workflows/ci.yml)
 
 
-RepoPilot is a small, dependency-free command-line tool that checks the basic
-health of a software repository. It helps maintainers catch missing project
-essentials and broken local documentation links before they become contributor
-friction.
+RepoPilot is a dependency-free Python CLI that audits repository essentials, README structure, and Markdown links, with readable reports and JSON output for local use or CI.
 
 ## Features
 
